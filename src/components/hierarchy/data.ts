@@ -16,8 +16,13 @@ export const MODES: Record<ModeId, { label: string; summary: string }> = {
 
 export const ENTERPRISE = { name: 'Acme', shortcode: 'acme' } as const;
 
-export type OrgId = 'acme-web' | 'acme-data';
-export const ORGS: OrgId[] = ['acme-web', 'acme-data'];
+export type OrgId = 'acme-green' | 'acme-red' | 'acme-sandbox';
+export const ORGS: OrgId[] = ['acme-green', 'acme-red', 'acme-sandbox'];
+export const ORG_PURPOSE: Record<OrgId, string> = {
+  'acme-green': 'Shared collaboration',
+  'acme-red': 'Need-to-know work',
+  'acme-sandbox': 'Experiments',
+};
 
 export type UserId = 'mona' | 'kai' | 'ray';
 export const USERS: UserId[] = ['mona', 'kai', 'ray'];
@@ -37,11 +42,11 @@ export interface Team {
 }
 
 export const TEAMS: Team[] = [
-  { id: 'payments', name: 'payments', org: 'acme-web', members: ['mona', 'kai'], color: 0 },
-  { id: 'mobile', name: 'mobile', org: 'acme-web', members: ['kai'], color: 1 },
-  { id: 'analytics', name: 'analytics', org: 'acme-data', members: ['kai', 'ray'], color: 2 },
-  { id: 'ml', name: 'ml', org: 'acme-data', members: ['ray'], color: 3 },
-  { id: 'platform', name: 'platform', org: null, addedTo: ['acme-web', 'acme-data'], members: ['mona', 'ray'], color: 4 },
+  { id: 'payments', name: 'payments', org: 'acme-green', members: ['mona', 'kai'], color: 0 },
+  { id: 'mobile', name: 'mobile', org: 'acme-sandbox', members: ['kai'], color: 1 },
+  { id: 'analytics', name: 'analytics', org: 'acme-red', members: ['kai', 'ray'], color: 2 },
+  { id: 'ml', name: 'ml', org: 'acme-red', members: ['ray'], color: 3 },
+  { id: 'platform', name: 'platform', org: null, addedTo: ['acme-green', 'acme-red'], members: ['mona', 'ray'], color: 4 },
 ];
 
 export interface Repo {
@@ -53,12 +58,12 @@ export interface Repo {
 }
 
 export const REPOS: Repo[] = [
-  { id: 'checkout', name: 'checkout', org: 'acme-web', teams: ['payments', 'platform'] },
-  { id: 'app', name: 'app', org: 'acme-web', teams: ['mobile'] },
-  { id: 'docs', name: 'docs', org: 'acme-web', teams: ['payments', 'mobile'] },
-  { id: 'lake', name: 'lake', org: 'acme-data', teams: ['analytics', 'ml'] },
-  { id: 'models', name: 'models', org: 'acme-data', teams: ['ml'] },
-  { id: 'etl', name: 'etl', org: 'acme-data', teams: ['analytics', 'platform'] },
+  { id: 'checkout', name: 'checkout', org: 'acme-green', teams: ['payments', 'platform'] },
+  { id: 'app', name: 'app', org: 'acme-sandbox', teams: ['mobile'] },
+  { id: 'docs', name: 'docs', org: 'acme-green', teams: ['payments'] },
+  { id: 'lake', name: 'lake', org: 'acme-red', teams: ['analytics', 'ml'] },
+  { id: 'models', name: 'models', org: 'acme-red', teams: ['ml'] },
+  { id: 'etl', name: 'etl', org: 'acme-red', teams: ['analytics', 'platform'] },
 ];
 
 /** The diagram's teams and repos, depending on whether the enterprise team has been added to orgs. */
@@ -202,7 +207,7 @@ export function explain(mode: ModeId, sel: Selection | null, opts: ExplainOption
     case 'org':
       return {
         lead: `Organization, owned by ${ENTERPRISE.name}.`,
-        text: `${sel.id} owns its teams and repositories. People are members of it, not its owners.`,
+        text: `${sel.id} is for ${ORG_PURPOSE[sel.id].toLowerCase()}. It owns its teams and repositories.`,
         note: emu ? undefined : 'Org owners invite personal accounts in. A person can belong to many organizations, inside or outside the enterprise.',
       };
     case 'team': {
