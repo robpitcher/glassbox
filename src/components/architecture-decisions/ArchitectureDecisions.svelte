@@ -34,6 +34,7 @@
 
   let answers = $state<Answers>({});
   let name = $state('');
+  let enterpriseName = $state('');
   let overrides = $state<Partial<Record<DecisionId, string>>>({});
   let notes = $state<Partial<Record<DecisionId, string>>>({});
   let current = $state<Step>('hosting');
@@ -66,8 +67,7 @@
         return !server;
       case 'lifecycle':
         return !server && !isRegion(a.residency);
-      case 'idp':
-      case 'name': {
+      case 'idp': {
         const id = suggestIdentity(a).value;
         return !server && (id === 'emu' || id === UNDECIDED);
       }
@@ -105,6 +105,7 @@
       identity,
       idpSuggested,
       idp: overrides.idp ?? idpSuggested,
+      enterpriseName: enterpriseName.trim(),
       name: noIdp && !isRegion(residency) ? NOT_APPLICABLE : name,
       enterprises: overrides.enterprises ?? suggested.enterprises,
       orgs: overrides.orgs ?? suggested.orgs,
@@ -112,9 +113,11 @@
   });
 
   const subdomain = $derived(isRegion(choice.residency));
+  const needsShortName = $derived(choice.name !== NOT_APPLICABLE);
   const nameValid = $derived(name === '' || NAME_RE.test(name));
 
   function optionLabel(id: DecisionId, value: string): string {
+    if (id === 'enterpriseName') return value || 'Not chosen';
     if (id === 'name') return value === NOT_APPLICABLE ? 'Not applicable' : value ? (subdomain ? NAME.subdomainPreview(value) : value) : 'Not chosen';
     return DECISIONS.find((d) => d.id === id)?.options.find((x) => x.id === value)?.label ?? value;
   }
@@ -122,6 +125,8 @@
   function rationaleFor(id: DecisionId, value: string): string {
     const a = answers;
     switch (id) {
+      case 'enterpriseName':
+        return value ? NAME.enterpriseRationale : NAME.enterpriseEmpty;
       case 'hosting':
         return RATIONALE.hosting[value as keyof typeof RATIONALE.hosting] ?? RATIONALE.hosting.undecided;
       case 'residency':
@@ -155,7 +160,7 @@
   }
 
   const suggestedFor = (id: DecisionId): string | undefined =>
-    id === 'idp' ? choice.idpSuggested : id === 'name' ? undefined : suggested[id as keyof typeof suggested];
+    id === 'idp' ? choice.idpSuggested : id === 'name' || id === 'enterpriseName' ? undefined : suggested[id as keyof typeof suggested];
 
   const decisionLabel = (id: DecisionId) => DECISIONS.find((d) => d.id === id)?.label ?? id;
 
@@ -212,7 +217,7 @@
       const changed = sug !== undefined && overrides[d.id] !== undefined && overrides[d.id] !== sug;
       // Guard against a combination that already clashes, such as one restored from saved state.
       const conflict = d.id === 'name' ? undefined : choiceBlock(d.id, value);
-      const open = !!conflict || value === UNDECIDED || (d.id === 'name' && (!value || !NAME_RE.test(value)));
+      const open = d.id === 'enterpriseName' ? !value : !!conflict || value === UNDECIDED || (d.id === 'name' && (!value || !NAME_RE.test(value)));
       return {
         decision: d,
         value,
@@ -228,7 +233,7 @@
   const openCount = $derived(rows.filter((r) => r.open).length);
   const currentStage = $derived(question ? question.stage : 'review');
   const stageReachable = (s: StageId) => s === 'review' || active.some((q) => q.stage === s);
-  const stageDone = (s: StageId) => s !== 'review' && active.filter((q) => q.stage === s).every((q) => (q.id === 'name' ? !!name : !!answers[q.id]));
+  const stageDone = (s: StageId) => s !== 'review' && active.filter((q) => q.stage === s).every((q) => (q.id === 'name' ? !!enterpriseName.trim() && (!needsShortName || (!!name && nameValid)) : !!answers[q.id]));
 
   async function go(step: Step, focus = true) {
     current = step;
@@ -244,7 +249,7 @@
     if (q) go(q.id);
   }
 
-  const answered = $derived(question ? (question.id === 'name' ? nameValid : !!answers[question.id]) : true);
+  const answered = $derived(question ? (question.id === 'name' ? !needsShortName || nameValid : !!answers[question.id]) : true);
 
   function next() {
     if (!question || !answered) return;
@@ -272,6 +277,7 @@
   function reset() {
     answers = {};
     name = '';
+    enterpriseName = '';
     overrides = {};
     notes = {};
     try {
@@ -311,6 +317,7 @@
         const s = JSON.parse(raw);
         answers = s.answers ?? {};
         name = typeof s.name === 'string' ? s.name : '';
+        enterpriseName = typeof s.enterpriseName === 'string' ? s.enterpriseName : '';
         overrides = s.overrides ?? {};
         notes = s.notes ?? {};
         prune();
@@ -322,7 +329,7 @@
   });
 
   $effect(() => {
-    const data = JSON.stringify({ answers, name, overrides, notes, current });
+    const data = JSON.stringify({ answers, name, enterpriseName, overrides, notes, current });
     if (!loaded) return;
     try {
       localStorage.setItem(STORAGE_KEY, data);
@@ -361,21 +368,27 @@
 
         {#if question.id === 'name'}
           <label class="field">
-            <span class="field-label">{subdomain ? NAME.subdomainLabel : NAME.shortcodeLabel}</span>
-            <input
-              type="text"
-              bind:value={name}
-              placeholder={NAME.placeholder}
-              autocomplete="off"
-              spellcheck="false"
-              maxlength="40"
-              aria-invalid={!nameValid}
-              aria-describedby="ad-name-hint"
-            />
-            <span id="ad-name-hint" class="hint" class:bad={!nameValid}>
-              {#if !nameValid}{NAME.invalid}{:else}{(subdomain ? NAME.subdomainPreview : NAME.shortcodePreview)(name || NAME.placeholder)}{/if}
-            </span>
+            <span class="field-label">{NAME.enterpriseLabel}</span>
+            <input type="text" bind:value={enterpriseName} placeholder={NAME.enterprisePlaceholder} autocomplete="off" />
           </label>
+          {#if needsShortName}
+            <label class="field">
+              <span class="field-label">{subdomain ? NAME.subdomainLabel : NAME.shortcodeLabel}</span>
+              <input
+                type="text"
+                bind:value={name}
+                placeholder={NAME.placeholder}
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="40"
+                aria-invalid={!nameValid}
+                aria-describedby="ad-name-hint"
+              />
+              <span id="ad-name-hint" class="hint" class:bad={!nameValid}>
+                {#if !nameValid}{NAME.invalid}{:else}{NAME.hint} {(subdomain ? NAME.subdomainPreview : NAME.shortcodePreview)(name || NAME.placeholder)}{/if}
+              </span>
+            </label>
+          {/if}
         {:else}
           <div class="options">
             {#each question.answers as a (a.id)}
@@ -404,12 +417,14 @@
         {/if}
       </fieldset>
 
-      <p class="why">
-        <strong>{QUIZ.whyLabel}:</strong>
-        {question.context.title}.
-        {question.context.text}
-        <a href={question.doc.href} target="_blank" rel="noopener">{question.doc.label}</a>
-      </p>
+      {#if question.id !== 'name' || needsShortName}
+        <p class="why">
+          <strong>{QUIZ.whyLabel}:</strong>
+          {question.context.title}.
+          {question.context.text}
+          <a href={question.doc.href} target="_blank" rel="noopener">{question.doc.label}</a>
+        </p>
+      {/if}
 
       <div class="nav">
         {#if index > 0}<button type="button" class="btn" onclick={back}>{QUIZ.back}</button>{/if}
@@ -441,7 +456,15 @@
                 <span class="impact" class:fixed={d.fixed}>{d.impact}</span>
               </th>
               <td class="choice">
-                {#if d.id === 'name'}
+                {#if d.id === 'enterpriseName'}
+                  <input
+                    id="ad-choice-enterpriseName"
+                    type="text"
+                    bind:value={enterpriseName}
+                    placeholder={NAME.enterprisePlaceholder}
+                    aria-label={NAME.enterpriseLabel}
+                  />
+                {:else if d.id === 'name'}
                   {#if r.value === NOT_APPLICABLE}
                     <span class="na">Not applicable</span>
                   {:else}

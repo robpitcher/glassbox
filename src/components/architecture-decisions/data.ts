@@ -1,7 +1,7 @@
 // Questions, decisions, and every explanation sentence for the enterprise architecture questionnaire.
 
 export type QuestionId = 'hosting' | 'residency' | 'collaboration' | 'lifecycle' | 'idp' | 'name' | 'isolation' | 'orgs';
-export type DecisionId = 'hosting' | 'residency' | 'identity' | 'idp' | 'name' | 'enterprises' | 'orgs';
+export type DecisionId = 'hosting' | 'residency' | 'identity' | 'idp' | 'enterpriseName' | 'name' | 'enterprises' | 'orgs';
 export type StageId = 'hosting' | 'residency' | 'identity' | 'name' | 'structure' | 'review';
 
 export interface Answer {
@@ -38,6 +38,7 @@ export const QUIZ = {
 };
 
 const DOCS = {
+  enterpriseName: 'https://docs.github.com/en/enterprise-cloud@latest/admin/managing-your-enterprise-account/creating-an-enterprise-account',
   hosting: 'https://docs.github.com/en/enterprise-cloud@latest/admin/overview/about-github-for-enterprises',
   residency: 'https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/about-github-enterprise-cloud-with-data-residency',
   identity: 'https://docs.github.com/en/enterprise-cloud@latest/admin/concepts/enterprise-fundamentals/choose-an-enterprise-type',
@@ -240,8 +241,8 @@ export const QUESTIONS: Question[] = [
     id: 'name',
     label: 'Enterprise name',
     stage: 'name',
-    prompt: 'What short name will identify your enterprise?',
-    description: 'Lowercase letters and numbers. Availability is checked when you sign up.',
+    prompt: 'What will your enterprise be called?',
+    description: 'Record the desired enterprise name and, where applicable, its shortcode or subdomain.',
     answers: [],
     context: {
       title: 'Fixed at creation',
@@ -322,7 +323,13 @@ export const QUESTIONS: Question[] = [
 export const QUESTION_BY_ID = Object.fromEntries(QUESTIONS.map((q) => [q.id, q])) as Record<QuestionId, Question>;
 
 export const NAME = {
+  enterpriseLabel: 'Desired enterprise name',
+  enterprisePlaceholder: 'Acme',
+  enterpriseRationale: 'The desired enterprise name, recorded separately from the managed-user shortcode or GHE.com subdomain.',
+  enterpriseEmpty: 'Not chosen yet. Agree on the desired enterprise name with stakeholders.',
+  enterpriseImpact: 'Planning detail',
   shortcodeLabel: 'Enterprise shortcode',
+  hint: 'Use lowercase letters and numbers. Availability is checked when you sign up.',
   subdomainLabel: 'GHE.com subdomain',
   placeholder: 'acme',
   shortcodePreview: (v: string) => `Usernames like mona_${v}`,
@@ -402,6 +409,13 @@ export const DECISIONS: Decision[] = [
       undecided,
     ],
     doc: DOCS.idp,
+  },
+  {
+    id: 'enterpriseName',
+    label: NAME.enterpriseLabel,
+    impact: NAME.enterpriseImpact,
+    options: [],
+    doc: DOCS.enterpriseName,
   },
   {
     id: 'name',
