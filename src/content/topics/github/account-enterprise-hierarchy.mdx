@@ -10,7 +10,7 @@ breadcrumb:
   - "GitHub"
   - "Enterprise Cloud"
   - "Hierarchy"
-updated: 2026-11-06
+updated: 2026-12-01
 ---
 
 import FactCards from '/src/components/FactCards.astro';
@@ -29,11 +29,11 @@ import HierarchyExplorer from '/src/components/hierarchy/HierarchyExplorer.svelt
 
 ## Who owns each piece
 
-- **Enterprise `Acme`.** The top level. It owns the `acme-web` and `acme-data` organizations. Nobody signs in to an enterprise; enterprise owners work through their own user accounts.
-- **Organization `acme-data`.** Owned by the enterprise. It owns its repositories and teams, and people join it as members.
-- **Repository `acme-data/lake`.** Owned by the organization, which is the part before the slash. A repository always belongs to an organization or a user account, never to a team or directly to the enterprise.
-- **Team `analytics`.** Lives in `acme-data`, and only that organization's members can join it. The team gives its members access to `lake` and `etl`. Child teams inherit their parent's repository access.
-- **Enterprise team `platform`.** Owned by the enterprise and can span organizations. Adding it to an organization makes its members members of that organization, without an invitation. That organization's admins can then give it access to repositories, like `checkout` in `acme-web` and `etl` in `acme-data`. Until it's added to an organization, it grants no organization membership or repository access, but it can still get Copilot licenses and enterprise roles. Use an organization team when the need stays within one organization; only organization teams support nesting, secret teams, and CODEOWNERS.
+- **Enterprise `Acme`.** The top level. It owns the `acme-green`, `acme-red`, and `acme-sandbox` organizations. Nobody signs in to an enterprise; enterprise owners work through their own user accounts.
+- **Organizations.** `acme-green` is the primary collaboration space, `acme-red` holds need-to-know work, and `acme-sandbox` is for experiments. This is one possible organization model; see <a href="https://learn.github.com/well-architected/governance/recommendations/governance-administration-essentials" style="text-decoration: underline; text-underline-offset: 0.2em;">GitHub's governance administration essentials</a> for its recommended permissions and other models. The names alone do not configure access.
+- **Repository `acme-red/lake`.** Owned by the organization, which is the part before the slash. A repository always belongs to an organization or a user account, never to a team or directly to the enterprise.
+- **Team `analytics`.** Lives in `acme-red`, and only that organization's members can join it. The team gives its members access to `lake` and `etl`. Child teams inherit their parent's repository access.
+- **Enterprise team `platform`.** Owned by the enterprise and can span organizations. Adding it to an organization makes its members members of that organization, without an invitation. That organization's admins can then give it access to repositories, like `checkout` in `acme-green` and `etl` in `acme-red`. Until it's added to an organization, it grants no organization membership or repository access, but it can still get Copilot licenses and enterprise roles. Use an organization team when the need stays within one organization; only organization teams support nesting, secret teams, and CODEOWNERS.
 
 ## Managed users (EMU) vs personal accounts
 
