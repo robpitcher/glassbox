@@ -246,7 +246,7 @@ export const QUESTIONS: Question[] = [
     answers: [],
     context: {
       title: 'Fixed at creation',
-      text: 'Managed users get usernames that end in the enterprise shortcode. On GHE.com, you also choose a subdomain. Neither can be changed later.',
+      text: 'On GitHub.com, managed users get usernames that end in the enterprise shortcode you choose. It can’t be changed later.',
     },
     doc: { label: 'Username considerations', href: DOCS.shortcode },
   },
@@ -329,12 +329,15 @@ export const NAME = {
   enterpriseEmpty: 'Not chosen yet. Agree on the desired enterprise name with stakeholders.',
   enterpriseImpact: 'Planning detail',
   shortcodeLabel: 'Enterprise shortcode',
-  hint: 'Use lowercase letters and numbers. Availability is checked when you sign up.',
+  shortcodeHint: 'Use 3–8 lowercase letters or numbers.',
+  subdomainHint: 'Use lowercase letters and numbers.',
+  availability: 'Availability is checked when you sign up.',
   subdomainLabel: 'GHE.com subdomain',
   placeholder: 'acme',
   shortcodePreview: (v: string) => `Usernames like mona_${v}`,
   subdomainPreview: (v: string) => `${v}.ghe.com`,
-  invalid: 'Use lowercase letters and numbers only.',
+  subdomainImpact: 'On GHE.com, GitHub generates the shortcode. You choose the subdomain at signup and can’t change it later.',
+  subdomainDoc: 'Getting started with data residency',
 };
 
 export interface ChoiceOption {
@@ -490,6 +493,7 @@ export const RATIONALE = {
     subdomain: (v: string) => `The enterprise will live at ${v}.ghe.com. The subdomain can’t be changed later.`,
     shortcode: (v: string) => `Managed users will be named like mona_${v}. The shortcode can’t be changed after the enterprise is created.`,
     empty: 'Not chosen yet. Pick it with stakeholders before creating the enterprise, because it can’t be changed afterward.',
+    invalid: (hint: string) => `Invalid value. ${hint}`,
     na: 'Only managed-user enterprises have a shortcode, and only GHE.com has a subdomain.',
   },
   enterprises: {
@@ -512,16 +516,21 @@ export const RATIONALE = {
 export const CONFLICTS = {
   residencyCollab: 'GHE.com requires managed users, and managed users can’t contribute outside the enterprise.',
   lifecycleCollab: 'IdP-owned accounts are managed users, and managed users can’t contribute outside the enterprise.',
-  personalResidency: 'GHE.com requires Enterprise Managed Users, not personal accounts.',
-  serverResidency: 'Data residency applies to Enterprise Cloud on GHE.com, not to Enterprise Server.',
-  serverEmu: 'Enterprise Managed Users is an Enterprise Cloud feature.',
+  cloudResidency: 'For Enterprise Cloud, choose GitHub.com or a GHE.com region.',
+  cloudInstance: 'Server instance accounts require GitHub Enterprise Server.',
+  managedResidency: 'GHE.com requires Enterprise Managed Users.',
+  serverResidency: 'Enterprise Server does not use a GitHub-hosted data location.',
+  serverAccounts: 'Enterprise Server uses instance accounts, not Enterprise Cloud account models.',
+  personalLifecycle: 'Personal accounts are not created or removed by your identity provider.',
+  emuCollab: 'Managed users can’t contribute outside the enterprise using their work account.',
 };
 
-/** A pair of incompatible values: picking one disables the other. */
+/** A pair of incompatible values. A prerequisite can block only the dependent value (b). */
 export interface Clash<K extends string> {
   a: [K, string[]];
   b: [K, string[]];
   reason: string;
+  prerequisite?: boolean;
 }
 
 const REGION_IDS = Object.keys(REGIONS);
@@ -533,8 +542,12 @@ export const ANSWER_CLASHES: Clash<QuestionId>[] = [
 
 export const CHOICE_CLASHES: Clash<DecisionId>[] = [
   { a: ['hosting', ['server']], b: ['residency', REGION_IDS], reason: CONFLICTS.serverResidency },
-  { a: ['residency', REGION_IDS], b: ['identity', ['personal']], reason: CONFLICTS.personalResidency },
-  { a: ['hosting', ['server']], b: ['identity', ['emu']], reason: CONFLICTS.serverEmu },
+  { a: ['hosting', ['server']], b: ['identity', ['emu']], reason: CONFLICTS.serverAccounts },
+  { a: ['hosting', ['server']], b: ['residency', ['github']], reason: CONFLICTS.serverResidency, prerequisite: true },
+  { a: ['hosting', ['server']], b: ['identity', ['personal']], reason: CONFLICTS.serverAccounts, prerequisite: true },
+  { a: ['hosting', ['cloud']], b: ['residency', [NOT_APPLICABLE]], reason: CONFLICTS.cloudResidency, prerequisite: true },
+  { a: ['hosting', ['cloud']], b: ['identity', ['instance']], reason: CONFLICTS.cloudInstance, prerequisite: true },
+  { a: ['residency', REGION_IDS], b: ['identity', ['personal', 'instance']], reason: CONFLICTS.managedResidency },
 ];
 
 export const CONFLICT_TEXT = {

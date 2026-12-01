@@ -4,6 +4,7 @@
     ANSWER_CLASHES,
     CHOICE_CLASHES,
     CONFLICT_TEXT,
+    CONFLICTS,
     DECISIONS,
     NAME,
     NAME_DOC_SUBDOMAIN,
@@ -30,7 +31,8 @@
   /** Why an option can't be picked: the other value it clashes with, and the reason. */
   type Block = { by: string; reason: string };
 
-  const NAME_RE = /^[a-z0-9]+$/;
+  const SHORTCODE_RE = /^[a-z0-9]{3,8}$/;
+  const SUBDOMAIN_RE = /^[a-z0-9]{1,40}$/;
 
   let answers = $state<Answers>({});
   let name = $state('');
@@ -106,19 +108,24 @@
       idpSuggested,
       idp: overrides.idp ?? idpSuggested,
       enterpriseName: enterpriseName.trim(),
-      name: noIdp && !isRegion(residency) ? NOT_APPLICABLE : name,
+      name,
       enterprises: overrides.enterprises ?? suggested.enterprises,
       orgs: overrides.orgs ?? suggested.orgs,
     };
   });
 
   const subdomain = $derived(isRegion(choice.residency));
-  const needsShortName = $derived(choice.name !== NOT_APPLICABLE);
-  const nameValid = $derived(name === '' || NAME_RE.test(name));
+  const needsShortName = $derived(subdomain || (choice.hosting !== 'server' && choice.identity !== 'personal' && choice.identity !== 'instance'));
+  const nameValid = $derived(!name || (subdomain ? SUBDOMAIN_RE : SHORTCODE_RE).test(name));
+  const nameHint = $derived(subdomain ? NAME.subdomainHint : NAME.shortcodeHint);
 
   function optionLabel(id: DecisionId, value: string): string {
     if (id === 'enterpriseName') return value || 'Not chosen';
-    if (id === 'name') return value === NOT_APPLICABLE ? 'Not applicable' : value ? (subdomain ? NAME.subdomainPreview(value) : value) : 'Not chosen';
+    if (id === 'name') {
+      if (!needsShortName) return 'Not applicable';
+      if (!value) return 'Not chosen';
+      return subdomain && nameValid ? NAME.subdomainPreview(value) : value;
+    }
     return DECISIONS.find((d) => d.id === id)?.options.find((x) => x.id === value)?.label ?? value;
   }
 
@@ -146,8 +153,9 @@
         if (value === UNDECIDED) return RATIONALE.idp.undecided;
         return `${RATIONALE.idp[value as 'entra' | 'okta' | 'ping' | 'other']} ${RATIONALE.idp.change}`;
       case 'name':
-        if (value === NOT_APPLICABLE) return RATIONALE.name.na;
-        if (!value || !NAME_RE.test(value)) return RATIONALE.name.empty;
+        if (!needsShortName) return RATIONALE.name.na;
+        if (!value) return RATIONALE.name.empty;
+        if (!nameValid) return RATIONALE.name.invalid(nameHint);
         return subdomain ? RATIONALE.name.subdomain(value) : RATIONALE.name.shortcode(value);
       case 'enterprises':
         return RATIONALE.enterprises[value as keyof typeof RATIONALE.enterprises] ?? RATIONALE.enterprises.undecided;
@@ -174,6 +182,7 @@
   ): Block | undefined {
     for (const c of clashes) {
       for (const [mine, other] of [[c.a, c.b], [c.b, c.a]]) {
+        if (c.prerequisite && mine === c.a) continue;
         if (mine[0] !== key || !mine[1].includes(id)) continue;
         const v = values[other[0]];
         if (v && other[1].includes(v)) return { by: name(other[0], v), reason: c.reason };
@@ -189,8 +198,24 @@
   const answerBlock = (q: QuestionId, id: string) =>
     findBlock(ANSWER_CLASHES, q, id, liveAnswers, (k) => QUESTION_BY_ID[k].label);
 
-  const choiceBlock = (d: DecisionId, id: string) =>
-    findBlock(CHOICE_CLASHES, d, id, choice as Partial<Record<DecisionId, string>>, (k, v) => `${decisionLabel(k)}: ${optionLabel(k, v)}`);
+  function choiceBlock(d: DecisionId, id: string): Block | undefined {
+    const clash = findBlock(CHOICE_CLASHES, d, id, choice, (k, v) => `${decisionLabel(k)}: ${optionLabel(k, v)}`);
+    if (clash) return clash;
+
+    function withAnswer(q: QuestionId, reason: string): Block {
+      const { label, answers } = QUESTION_BY_ID[q];
+      const value = liveAnswers[q];
+      return { by: `${label}: ${answers.find((answer) => answer.id === value)?.label ?? value}`, reason };
+    }
+
+    if (liveAnswers.collaboration === 'same') {
+      if (d === 'residency' && isRegion(id)) return withAnswer('collaboration', CONFLICTS.residencyCollab);
+      if (d === 'identity' && id === 'emu') return withAnswer('collaboration', CONFLICTS.emuCollab);
+    }
+    if (d === 'identity' && id === 'personal' && liveAnswers.lifecycle === 'idp') {
+      return withAnswer('lifecycle', CONFLICTS.personalLifecycle);
+    }
+  }
 
   /** Drops saved answers and edits that became incompatible, such as after an earlier answer changed. */
   function prune() {
@@ -216,8 +241,9 @@
       const sug = suggestedFor(d.id);
       const changed = sug !== undefined && overrides[d.id] !== undefined && overrides[d.id] !== sug;
       // Guard against a combination that already clashes, such as one restored from saved state.
-      const conflict = d.id === 'name' ? undefined : choiceBlock(d.id, value);
-      const open = d.id === 'enterpriseName' ? !value : !!conflict || value === UNDECIDED || (d.id === 'name' && (!value || !NAME_RE.test(value)));
+      const conflict = d.options.length ? choiceBlock(d.id, value) : undefined;
+      const open = d.id === 'name' ? needsShortName && (!value || !nameValid)
+        : d.id === 'enterpriseName' ? !value : !!conflict || value === UNDECIDED;
       return {
         decision: d,
         value,
@@ -385,7 +411,8 @@
                 aria-describedby="ad-name-hint"
               />
               <span id="ad-name-hint" class="hint" class:bad={!nameValid}>
-                {#if !nameValid}{NAME.invalid}{:else}{NAME.hint} {(subdomain ? NAME.subdomainPreview : NAME.shortcodePreview)(name || NAME.placeholder)}{/if}
+                {nameHint}
+                {#if nameValid}{NAME.availability} {(subdomain ? NAME.subdomainPreview : NAME.shortcodePreview)(name || NAME.placeholder)}{/if}
               </span>
             </label>
           {/if}
@@ -421,8 +448,8 @@
         <p class="why">
           <strong>{QUIZ.whyLabel}:</strong>
           {question.context.title}.
-          {question.context.text}
-          <a href={question.doc.href} target="_blank" rel="noopener">{question.doc.label}</a>
+          {question.id === 'name' && subdomain ? NAME.subdomainImpact : question.context.text}
+          <a href={question.id === 'name' && subdomain ? NAME_DOC_SUBDOMAIN : question.doc.href} target="_blank" rel="noopener">{question.id === 'name' && subdomain ? NAME.subdomainDoc : question.doc.label}</a>
         </p>
       {/if}
 
@@ -465,7 +492,7 @@
                     aria-label={NAME.enterpriseLabel}
                   />
                 {:else if d.id === 'name'}
-                  {#if r.value === NOT_APPLICABLE}
+                  {#if !needsShortName}
                     <span class="na">Not applicable</span>
                   {:else}
                     <input
@@ -475,9 +502,11 @@
                       placeholder={NAME.placeholder}
                       aria-label={subdomain ? NAME.subdomainLabel : NAME.shortcodeLabel}
                       aria-invalid={!nameValid}
+                      aria-describedby={!nameValid ? 'ad-review-name-hint' : undefined}
                       spellcheck="false"
                     />
-                    {#if subdomain && name && nameValid}<small>{NAME.subdomainPreview(name)}</small>{/if}
+                    {#if !nameValid}<small id="ad-review-name-hint">{nameHint}</small>
+                    {:else if subdomain && name}<small>{NAME.subdomainPreview(name)}</small>{/if}
                   {/if}
                 {:else}
                   <select
