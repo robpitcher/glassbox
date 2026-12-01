@@ -9,6 +9,7 @@
     IDP,
     MODES,
     ORGS,
+    ORG_PURPOSE,
     USERS,
     explain,
     groupLinked,
@@ -225,7 +226,7 @@
   OWN-WORLD: Midnight Glass blue system: nested translucent boundaries, one color per team, repos wear their teams' colors.
   STORY: Flip the account model to move accounts outside or inside the enterprise; add IdP groups or pull the enterprise team
     out of the orgs; select a team, repo, group, or person to trace who reaches what.
-  FIRST VIEWPORT: Header, the control bars, then accounts → enterprise → two orgs with team pills and repo tiles.
+  FIRST VIEWPORT: Header, the control bars, then accounts → enterprise → three orgs with team pills and repo tiles.
   FORM: Responsive semantic HTML; every element is a keyboard-focusable toggle, with a live one-line explanation underneath.
 -->
 {#snippet avatar()}
@@ -419,6 +420,7 @@
                 <span class="tag tag-org">Org</span>
                 <strong>{org}</strong>
               </button>
+              <span class="org-purpose">{ORG_PURPOSE[org]}</span>
 
               <div class="teams" role="group" aria-label={`Teams in ${org}`}>
                 {#each w.teamsIn(org) as t (t.id)}{@render teamPill(t, org)}{/each}
@@ -955,7 +957,7 @@
 
   .orgs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.85rem;
   }
 
@@ -978,6 +980,12 @@
   .org-name strong {
     font-size: 1.1rem;
     letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+  }
+
+  .org-purpose {
+    color: var(--muted);
+    font-size: 0.8rem;
   }
 
   /* Teams */
@@ -1166,7 +1174,7 @@
     }
   }
 
-  @container (max-width: 600px) {
+  @container (max-width: 750px) {
     .orgs {
       grid-template-columns: minmax(0, 1fr);
     }

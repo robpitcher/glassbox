@@ -53,6 +53,7 @@ const GAP = 2;
 const OBSTACLES = [
   '.enterprise-name > *',
   '.org-name > *',
+  '.org-purpose',
   '.visual-label',
   '.person',
   '.repo',
