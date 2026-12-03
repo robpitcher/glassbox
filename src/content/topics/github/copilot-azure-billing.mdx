@@ -1,0 +1,54 @@
+---
+title: "Copilot billing in Azure"
+shortTitle: "Copilot cost centers & Azure"
+navTitle: "Copilot Azure billing"
+category: "GitHub"
+summary: "Users → cost centers → Azure subscriptions."
+order: 104
+badge: "New"
+art: "azure-billing"
+breadcrumb:
+  - "GitHub"
+  - "Copilot"
+  - "Azure billing"
+updated: 2026-12-02
+---
+
+import FactCards from '/src/components/FactCards.astro';
+import CostCenterMap from '/src/components/cost-centers/CostCenterMap.svelte';
+import { withBase } from '/src/lib/url';
+
+<FactCards
+  cards={[
+    { label: 'Copilot charges follow', value: 'the licensed user' },
+    { label: 'Default payer', value: 'enterprise subscription' },
+    { label: 'Cost center can link', value: 'its own subscription' },
+    { label: 'Team in no cost center?', value: 'enterprise pays' },
+  ]}
+/>
+
+<CostCenterMap client:visible />
+
+## Default: no cost centers
+
+- **One subscription.** The Azure subscription connected to the `Acme` enterprise pays for every Copilot seat and all billable AI credit usage, whoever uses them.
+- **Paying from more than one subscription** in one enterprise requires cost centers.
+
+## Single subscription
+
+- **Cost centers hold teams.** The `Web` cost center holds the `frontend` enterprise team, `Data` holds `analytics`, and `Platform` holds `platform`. Each member's Copilot seat is charged to their team's cost center.
+- **One bill.** All three cost centers are linked to the enterprise's subscription, so `Acme` still pays one bill.
+- **Itemized invoice.** The Azure invoice splits GitHub charges by product SKU and by enterprise or cost center ID, so each cost center's charges are itemized separately, often across several lines. Azure shows internal IDs, so expect to map them back to names.
+- **Unassigned teams.** The `contractors` team isn't in a cost center, so its members' seats are billed to the enterprise.
+
+## Multi subscription
+
+- **Separate subscriptions.** `Web` is linked to the `Acme Web` subscription and `Data` to `Acme Data`, so each team's Copilot charges land on its own Azure bill. Several cost centers can also share one subscription.
+- **Fallback.** `Platform` has no subscription linked, and `contractors` is in no cost center. Both are billed to the enterprise subscription.
+- **Changes apply going forward.** Adding a team to a cost center sends its members' future charges there. Removing it sends future charges back to the enterprise. Team membership changes are picked up automatically.
+
+## Good to know
+
+- **What a cost center holds.** Enterprise teams, organizations, repositories, and individual users. When someone is covered more than once, GitHub's <a href="https://docs.github.com/en/enterprise-cloud@latest/billing/reference/cost-center-allocation" style="text-decoration: underline; text-underline-offset: 0.2em;">cost center allocation reference</a> explains which cost center is charged.
+- **GitHub charges only.** This page covers GitHub's charges on your Azure invoice. Azure resources that your workloads use, like VMs and storage, are billed by Azure as usual.
+- **Seats and credits.** For how seats turn into AI credits, pools, and budgets, see <a href={withBase('/github/copilot-usage-billing/')} style="text-decoration: underline; text-underline-offset: 0.2em;">Copilot usage-based billing</a>.
