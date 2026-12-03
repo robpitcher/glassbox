@@ -135,7 +135,6 @@
 
   <div class="stage" class:has-selection={selection !== null} style:--rows={rowCount}>
     <span class="visual-label col-github">{CONTROLS.github}</span>
-    <span class="visual-label col-azure">{CONTROLS.azure}</span>
 
     <div class="enterprise">
       <div class="enterprise-head">
@@ -158,7 +157,7 @@
               type="button"
               class="row-name"
               aria-pressed={selectedKey === `row:${r.id}`}
-              aria-label={`${row.name}${cc ? ' cost center' : ''}, billed to ${SUBS[g.sub].name}`}
+              aria-label={`${row.name}${cc ? ' cost center' : ''}${cc && r.fallback ? `, ${CONTROLS.noLink}, falls back to` : ', billed to'} ${SUBS[g.sub].name}`}
               onclick={() => select({ kind: 'row', id: r.id })}
             >
               <span class="tag tag-row">{row.tag}</span>
@@ -173,6 +172,8 @@
         {/each}
       {/each}
     </div>
+
+    <span class="visual-label col-azure">{CONTROLS.azure}</span>
 
     {#each groups as g, gi (g.sub)}
       {@const n = g.rows.length}
@@ -246,15 +247,6 @@
     grid-area: 1 / 3;
   }
 
-  .is-lit,
-  .is-selected,
-  .is-dim {
-    transition:
-      color var(--dur) var(--ease),
-      background var(--dur) var(--ease),
-      border-color var(--dur) var(--ease),
-      box-shadow var(--dur) var(--ease);
-  }
 
   /* Tags */
   .tag {
@@ -270,17 +262,17 @@
 
   .tag-enterprise {
     background: color-mix(in srgb, var(--accent) 22%, transparent);
-    color: var(--accent);
+    color: var(--text);
   }
 
   .tag-row {
     background: color-mix(in srgb, var(--cc-4) 18%, transparent);
-    color: var(--cc-4);
+    color: var(--text);
   }
 
   .tag-sub {
     background: color-mix(in srgb, var(--sub) 18%, transparent);
-    color: var(--sub);
+    color: var(--text);
   }
 
   /* Enterprise */
@@ -381,7 +373,7 @@
   }
 
   .row-name small {
-    color: var(--warn);
+    color: inherit;
     font-size: 0.72rem;
     font-weight: 700;
   }
@@ -451,12 +443,17 @@
     padding: 0.2rem 0.6rem;
     border: 1px dashed color-mix(in srgb, var(--sub) 70%, transparent);
     border-radius: var(--radius-pill);
-    color: var(--sub);
+    color: var(--text);
     font-size: 0.75rem;
     font-weight: 750;
   }
 
   .billed-to span {
+    color: var(--muted);
+  }
+
+  .row.is-dim .billed-to {
+    border-color: var(--border-strong);
     color: var(--muted);
   }
 
@@ -597,11 +594,4 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .is-lit,
-    .is-selected,
-    .is-dim {
-      transition: none;
-    }
-  }
 </style>

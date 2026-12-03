@@ -136,7 +136,7 @@ const DEFAULT_INFO: Record<ModeId, Explanation> = {
   },
   single: {
     lead: 'One subscription, split by cost center.',
-    text: 'Web, Data, and Platform are all linked to Acme’s subscription. It’s one bill, and the invoice lists each cost center separately.',
+    text: 'Web, Data, and Platform are all linked to Acme’s subscription. It’s one bill, and the invoice splits charges by cost center as well as by product.',
   },
   multi: {
     lead: 'Each cost center pays from its own subscription.',
@@ -154,16 +154,14 @@ export function explain(mode: ModeId, sel: Selection | null): Explanation {
       const g = sel.id;
       const { group, row } = locate(mode, (r) => ROWS[r.id].groups.includes(g))!;
       const lead = `${g}, an enterprise team.`;
-      const note = 'Team members are charged to the cost center the team is assigned to. Assigning a user directly would take priority.';
-      if (row.id === 'all') return { lead, text: `With no cost centers, ${seats(g)} billed to ${subName('enterprise')}.`, note };
-      if (row.id === 'none') return { lead, text: `It isn’t assigned to a cost center, so ${seats(g)} billed to ${subName('enterprise')}.`, note };
+      if (row.id === 'all') return { lead, text: `With no cost centers, ${seats(g)} billed to ${subName('enterprise')}.` };
+      if (row.id === 'none') return { lead, text: `It isn’t assigned to a cost center, so ${seats(g)} billed to ${subName('enterprise')}.` };
       const cc = ROWS[row.id].name;
       return {
         lead,
         text: row.fallback
           ? `It’s in the ${cc} cost center, which has no subscription linked, so ${seats(g)} billed to ${subName('enterprise')}.`
           : `It’s in the ${cc} cost center, linked to ${subName(group.sub)}, so ${seats(g)} billed there.`,
-        note,
       };
     }
     case 'row': {
@@ -185,7 +183,7 @@ export function explain(mode: ModeId, sel: Selection | null): Explanation {
         text: hit.row.fallback
           ? `It holds ${held}, but no Azure subscription is linked, so those charges fall back to ${subName('enterprise')}.`
           : hit.group.sub === 'enterprise'
-            ? `It holds ${held} and is linked to ${subName('enterprise')}, like the other cost centers, so its charges get their own invoice line.`
+            ? `It holds ${held} and is linked to ${subName('enterprise')}, like the other cost centers, so its charges are itemized under its own cost center ID.`
             : `It holds ${held} and is linked to ${subName(hit.group.sub)}, so that’s where its charges go.`,
         note: 'A cost center can also hold organizations, repositories, and individual users.',
       };
@@ -206,7 +204,7 @@ export function explain(mode: ModeId, sel: Selection | null): Explanation {
           mode === 'default'
             ? `It’s connected to the Acme enterprise and pays for every Copilot seat: ${groups}.`
             : mode === 'single'
-              ? `Every cost center is linked to it, so it pays for ${groups}, with each cost center on its own line.`
+              ? `Every cost center is linked to it, so it pays for ${groups}. Charges from the cost centers are itemized by cost center ID; the contractors team’s are itemized under the enterprise.`
               : 'It pays for anything not billed elsewhere: Platform, which has no subscription linked, and contractors, which is in no cost center.',
       };
     }
