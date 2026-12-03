@@ -1,0 +1,82 @@
+<div class="azure-billing-art" aria-hidden="true">
+  <div class="enterprise">
+    {Array.from({ length: 3 }).map(() => <span class="cc"></span>)}
+  </div>
+  <svg class="links" viewBox="0 0 48 84" preserveAspectRatio="none">
+    <path class="l0" d="M0 18H48" />
+    <path class="l1" d="M0 42H48" />
+    <path class="l2" d="M0 66H48" />
+  </svg>
+  <div class="subs">
+    <span class="sub s0"></span>
+    <span class="sub s1"></span>
+    <span class="sub s2"></span>
+  </div>
+</div>
+
+<style>
+  .azure-billing-art {
+    width: min(100%, 286px);
+    height: 120px;
+    display: grid;
+    grid-template-columns: 1fr 48px 72px;
+    align-items: center;
+    padding: 0 16px;
+  }
+
+  .enterprise {
+    display: grid;
+    gap: 7px;
+    padding: 8px;
+    border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent);
+    border-radius: 10px;
+  }
+
+  .cc {
+    display: block;
+    height: 17px;
+    border: 1.5px solid color-mix(in srgb, var(--cc-4) 70%, transparent);
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--cc-4) 16%, transparent);
+  }
+
+  .links {
+    width: 48px;
+    height: 84px;
+    fill: none;
+    stroke-width: 1.6;
+    stroke-dasharray: 4 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .subs {
+    display: grid;
+    gap: 7px;
+  }
+
+  .sub {
+    display: block;
+    height: 17px;
+    border-radius: 5px;
+    border: 1.5px solid var(--c);
+    background: color-mix(in srgb, var(--c) 22%, transparent);
+  }
+
+  .s0,
+  .l0 {
+    --c: var(--cc-2);
+    stroke: var(--cc-2);
+  }
+
+  .s1,
+  .l1 {
+    --c: var(--cc-3);
+    stroke: var(--cc-3);
+  }
+
+  .s2,
+  .l2 {
+    --c: var(--cc-1);
+    stroke: var(--cc-1);
+  }
+</style>
