@@ -1,0 +1,6 @@
+# Agent configuration, repo automation, and repo settings need review from @robpitcher.
+/.claude/ @robpitcher
+/.github/ @robpitcher
+/.gitignore @robpitcher
+/AGENTS.md @robpitcher
+/CLAUDE.md @robpitcher
