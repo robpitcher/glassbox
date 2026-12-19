@@ -68,3 +68,14 @@ All configured commands use pnpm directly without platform-specific shell syntax
 ## Deployment
 
 The site is deployed to GitHub Pages with `.github/workflows/deploy.yml`. In repository settings, enable Pages and set the source to **GitHub Actions**. Private repositories require a paid GitHub plan for Pages.
+
+## Updating workflow actions
+
+CI and Pages use [GitHub's workflow dependency lockfile](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies) at `.github/workflows/actions.lock`. After changing a `uses:` reference, regenerate and commit the lockfile with the workflow changes:
+
+```sh
+gh extension install github/gh-actions-lock
+gh actions-lock .github/workflows/ci.yml .github/workflows/deploy.yml
+```
+
+Pass any new workflow's path to `gh actions-lock` to lock its dependencies too. The generated content accuracy audit uses its own SHA pins managed by `gh aw compile`.
