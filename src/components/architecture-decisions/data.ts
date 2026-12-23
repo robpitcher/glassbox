@@ -124,6 +124,16 @@ export const QUESTIONS: Question[] = [
         detail: 'GHE.com in the Japan region.',
       },
       {
+        id: 'brazil',
+        label: 'Yes, in Brazil',
+        detail: 'GHE.com in the Brazil region.',
+      },
+      {
+        id: 'india',
+        label: 'Yes, in India',
+        detail: 'GHE.com in the India region.',
+      },
+      {
         id: 'unknown',
         label: 'Not confirmed yet',
         detail: UNKNOWN_DETAIL,
@@ -314,7 +324,7 @@ export const QUESTIONS: Question[] = [
     ],
     context: {
       title: 'Reorganizing has a cost',
-      text: 'Moving repositories between organizations changes their owner/name paths, so integrations and links need updating.',
+      text: 'Moving repositories between organizations changes their owner/name paths. GitHub redirects links and Git operations, but check integrations.',
     },
     doc: { label: 'Best practices for organizing work', href: DOCS.organize },
   },
@@ -361,7 +371,7 @@ export const NOT_APPLICABLE = 'na';
 const undecided = { id: UNDECIDED, label: 'Undecided' };
 const notApplicable = { id: NOT_APPLICABLE, label: 'Not applicable' };
 
-export const REGIONS: Record<string, string> = { eu: 'EU', australia: 'Australia', us: 'US', japan: 'Japan' };
+export const REGIONS: Record<string, string> = { eu: 'EU', australia: 'Australia', us: 'US', japan: 'Japan', brazil: 'Brazil', india: 'India' };
 
 export const DECISIONS: Decision[] = [
   {

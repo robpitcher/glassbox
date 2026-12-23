@@ -50,8 +50,8 @@
   const explainer = $derived(
     state === 'caps'
       ? {
-          strong: 'Caps turn each team\'s share into a hard wall.',
-          text: 'A capped cost center can only use the credits its own seats fund.',
+          strong: 'Caps limit each team\'s share of the pool.',
+          text: 'At its cap, a cost center is either blocked or continues as paid overage, as you choose.',
         }
       : state === 'cost-centers'
         ? {

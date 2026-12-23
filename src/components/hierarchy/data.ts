@@ -230,7 +230,7 @@ export function explain(mode: ModeId, sel: Selection | null, opts: ExplainOption
       }
       return {
         lead: `Org team, owned by ${t.org}.`,
-        text: `Its members can use the repos with its color: ${list(repos)}. Child teams would inherit that access.`,
+        text: `Its members can use the repos with its color: ${list(repos)}.${g ? '' : ' Child teams would inherit that access.'}`,
         note: g
           ? `${emu ? 'It’s linked to' : 'Team sync links it to'} the IdP group ${g.name}, so membership follows your IdP and can’t be changed on GitHub.`
           : emu

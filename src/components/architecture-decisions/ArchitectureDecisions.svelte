@@ -88,7 +88,7 @@
     const pick = (v: string | undefined, map: Record<string, string>) => (v && map[v]) || UNDECIDED;
     return {
       hosting: pick(a.hosting, { cloud: 'cloud', server: 'server' }),
-      residency: a.hosting === 'server' ? NOT_APPLICABLE : pick(a.residency, { none: 'github', eu: 'eu', australia: 'australia', us: 'us', japan: 'japan' }),
+      residency: a.hosting === 'server' ? NOT_APPLICABLE : pick(a.residency, { none: 'github', eu: 'eu', australia: 'australia', us: 'us', japan: 'japan', brazil: 'brazil', india: 'india' }),
       identity: suggestIdentity(a).value,
       enterprises: a.hosting === 'server' ? NOT_APPLICABLE : pick(a.isolation, { none: 'single', entity: 'separate' }),
       orgs: pick(a.orgs, { shared: 'single', boundary: 'red-green', units: 'per-unit', teams: 'single' }),

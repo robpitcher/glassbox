@@ -11,7 +11,7 @@ breadcrumb:
   - "GitHub"
   - "Copilot"
   - "Managed settings"
-updated: 2026-11-09
+updated: 2026-12-23
 ---
 
 import FactCards from '/src/components/FactCards.astro';
@@ -61,7 +61,7 @@ import { withBase } from '/src/lib/url';
 
 - **Policy comes first.** If policy turns off a feature or model, no client setting can turn it back on.
 - **Then the highest source wins:** MDM, then server-managed, then file-based, then the user's own settings. Managed values take precedence over users' own client configuration for supported keys.
-- **Permission rules combine instead.** `permissions.deny`, `permissions.ask`, `permissions.allow`, and `sandbox` combine in the most restrictive direction across delivery methods.
+- **Permission rules combine instead.** `permissions.deny`, `permissions.ask`, `permissions.allow`, and `sandbox` combine in the most restrictive direction across delivery methods. A `"disable"` for `permissions.disableBypassPermissionsMode` from any of them also wins.
 - **Some keys only set a default.** `model` sets the starting model. People can still choose another allowed model in each conversation, and `auto` picks from the models the enterprise allows.
 - **Some keys lock.** Setting `features.computerUse` to `false` keeps computer use off in Copilot CLI and the Copilot app, and users can't override it locally.
 
