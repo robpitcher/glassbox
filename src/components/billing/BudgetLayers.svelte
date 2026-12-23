@@ -25,7 +25,7 @@
       id: 'user',
       step: 'Check 1',
       title: 'User-level budget',
-      pill: 'ALWAYS ON · HARD STOP',
+      pill: 'IF SET · HARD STOP',
       color: 'var(--accent)',
       aria: 'Check one, user-level budget',
     },
@@ -57,7 +57,7 @@
 -->
 <section class="visual" aria-labelledby="budget-layers-title">
   <SectionHead n={2} id="budget-layers-title" title="Budgets layer on top of the pool">
-    Every Copilot request passes through these checks, in order. Fail one and the request is blocked.
+    Every AI-credit request passes through these checks, in order. Fail one and the request is blocked.
   </SectionHead>
 
   <ol class="flow" aria-label="Copilot request budget check order">
@@ -157,7 +157,7 @@
         </div>
         <div class="bill-segment enterprise" style={`--segment-share: ${budgetShare}`}>
           <strong>Enterprise budget {usd(ENTERPRISE_BUDGET_USD)}</strong>
-          <span>caps metered usage after the pool</span>
+          <span>caps metered usage after the pool, with “Stop usage” on and no excluded cost centers</span>
         </div>
       </div>
       <div class="bill-total">

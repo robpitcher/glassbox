@@ -72,7 +72,7 @@ export const GATES: Gate[] = [
     id: 'budget',
     name: 'Credits and budgets',
     sub: 'Pool, paid usage, budgets if set',
-    owners: ['Enterprise', 'Cost center', 'User'],
+    owners: ['Enterprise', 'Org', 'Cost center', 'User'],
     enforcer: 'github',
     lead: 'Credits and budgets:',
     text: 'AI-credit usage draws on the included pool, then paid usage, unless a user-level budget or a hard spending limit stops it.',
