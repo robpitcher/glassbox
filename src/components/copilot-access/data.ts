@@ -86,10 +86,10 @@ export const MODELS: Record<ModelId, Model> = {
         : { price: '$10', unit: 'Copilot Standalone', chips: [licenseChip(false), { tone: 'plain', text: 'No included credits' }] },
     seatTotal: '$10',
     includedPct: 0,
-    usageNote: 'metered from the first request',
+    usageNote: 'metered from the first credit',
     scope: 'One model for the whole enterprise: no Business or Enterprise seats in any org.',
     lead: 'Copilot access:',
-    text: 'GHEC-licensed users get a $0 seat, others pay $10 for Standalone, and every request is billed against your budget.',
+    text: 'GHEC-licensed users get a $0 seat, others pay $10 for Standalone, and every AI credit used is billed against your budget.',
   },
   business: {
     label: 'Business / Enterprise',
