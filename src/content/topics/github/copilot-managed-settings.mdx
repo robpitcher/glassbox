@@ -11,7 +11,7 @@ breadcrumb:
   - "GitHub"
   - "Copilot"
   - "Managed settings"
-updated: 2026-11-09
+updated: 2026-12-29
 ---
 
 import FactCards from '/src/components/FactCards.astro';
@@ -23,7 +23,7 @@ import { withBase } from '/src/lib/url';
 
 <FactCards
   cards={[
-    { label: 'Policy lives in', value: 'AI controls' },
+    { label: 'Policy lives in', value: 'AI controls or org settings' },
     { label: 'Client settings live in', value: 'managed-settings.json' },
     { label: 'Delivery methods', value: 'Repository, MDM, file' },
     { label: 'Beats user settings', value: 'For supported keys' },
@@ -46,7 +46,7 @@ import { withBase } from '/src/lib/url';
 
 ## Policy and client settings
 
-- **Policies decide availability.** Enterprise and organization owners, and AI managers, set them on the AI controls tab. They decide which features, agents, and models people can use. How enterprise and organization policies combine is covered in <a href={withBase('/github/copilot-policy-scope/')}>Copilot policy scope</a>.
+- **Policies decide availability.** Enterprise owners and AI managers set enterprise policies on the AI controls tab, and organization owners set organization policies in organization settings. They decide which features, agents, and models people can use. How enterprise and organization policies combine is covered in <a href={withBase('/github/copilot-policy-scope/')}>Copilot policy scope</a>.
 - **Client settings decide behavior.** `managed-settings.json` sets how supported clients act inside what policy allows: the default model, permission rules, plugins, MCP servers, and the sandbox.
 - **Supported clients:** Copilot CLI, VS Code, the GitHub Copilot app, JetBrains IDEs, and Copilot in the cloud. Not every client supports every key. For example, JetBrains doesn't support `model`, and `features.computerUse` applies only to Copilot CLI and the Copilot app. Check the supported-keys table in the docs before you rely on a key.
 

@@ -21,7 +21,7 @@ export interface PlaneRow {
 }
 
 export const PLANES = {
-  policy: { title: 'Server-side policy', sub: 'AI controls', color: 'var(--cc-0)' },
+  policy: { title: 'Server-side policy', sub: 'AI controls or org settings', color: 'var(--cc-0)' },
   client: { title: 'Client settings', sub: 'managed-settings.json', color: 'var(--cc-1)' },
 } as const;
 
@@ -29,10 +29,10 @@ export const ROWS: PlaneRow[] = [
   {
     id: 'where',
     label: 'Where',
-    policy: 'Enterprise and organization settings, AI controls tab',
+    policy: 'Enterprise AI controls tab, or organization settings',
     client: 'A JSON file in a .github-private repository, or pushed to devices',
     lead: 'Two different homes:',
-    text: 'policies are settings in AI controls, while client settings are a JSON file that lives in a repository or on each device.',
+    text: 'policies are settings in enterprise AI controls or organization settings, while client settings are a JSON file that lives in a repository or on each device.',
   },
   {
     id: 'who',
@@ -301,7 +301,7 @@ export const KEYS: Record<KeyId, KeyCase> = {
     label: 'model',
     key: 'model',
     clients: 'All clients except JetBrains',
-    gate: { title: 'Model policies', text: 'Only models enabled in AI controls can be used, whatever the default says.' },
+    gate: { title: 'Model policies', text: 'Only models enabled by policy can be used, whatever the default says.' },
     layers: [
       unset('MDM doesn’t set a default model in this example, so the next source down decides.'),
       {
